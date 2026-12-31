@@ -1,0 +1,271 @@
+:root {
+  --node-w: 150px;
+  --node-h: 62px;
+  --gap-x: 46px;
+  --gap-y: 16px;
+}
+
+body {
+  padding: 0;
+  margin: 0;
+  font-family: var(--vscode-font-family);
+  font-size: var(--vscode-font-size);
+  color: var(--vscode-foreground);
+  background: var(--vscode-sideBar-background);
+}
+
+button {
+  font-family: inherit;
+  font-size: 12px;
+  padding: 5px 10px;
+  border: 1px solid var(--vscode-button-border, transparent);
+  border-radius: 3px;
+  background: var(--vscode-button-secondaryBackground);
+  color: var(--vscode-button-secondaryForeground);
+  cursor: pointer;
+  width: 100%;
+  margin-bottom: 6px;
+}
+
+button.primary {
+  background: var(--vscode-button-background);
+  color: var(--vscode-button-foreground);
+}
+
+button:hover {
+  filter: brightness(1.1);
+}
+
+.status {
+  display: none;
+  padding: 8px 12px;
+  font-size: 12px;
+  border-bottom: 1px solid var(--vscode-panel-border);
+  color: var(--vscode-descriptionForeground);
+}
+
+.status.visible {
+  display: block;
+}
+
+.status.busy::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 7px;
+  border-radius: 50%;
+  background: var(--vscode-charts-blue, #3794ff);
+  animation: pulse 1.1s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 0.25; transform: scale(0.8); }
+  50%      { opacity: 1;    transform: scale(1.15); }
+}
+
+.empty {
+  padding: 20px 14px;
+}
+
+.empty h2 {
+  font-size: 13px;
+  margin: 0 0 6px;
+}
+
+.empty p {
+  font-size: 12px;
+  color: var(--vscode-descriptionForeground);
+  margin: 0 0 14px;
+  line-height: 1.5;
+}
+
+.toolbar {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px 4px;
+}
+
+.title {
+  font-weight: 600;
+  font-size: 12px;
+}
+
+.counts {
+  font-size: 11px;
+  color: var(--vscode-descriptionForeground);
+  white-space: nowrap;
+}
+
+.canvas {
+  position: relative;
+  overflow: auto;
+  padding: 10px 12px 14px;
+}
+
+.edges {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.edge {
+  fill: none;
+  stroke: var(--vscode-panel-border);
+  stroke-width: 1.5;
+}
+
+.edge.conditional {
+  stroke-dasharray: 4 3;
+}
+
+.edge.lit {
+  stroke: var(--vscode-charts-blue, #3794ff);
+  stroke-width: 2;
+}
+
+.edge-label {
+  font-size: 9px;
+  fill: var(--vscode-descriptionForeground);
+}
+
+.nodes {
+  position: relative;
+}
+
+.node {
+  position: absolute;
+  width: var(--node-w);
+  min-height: var(--node-h);
+  box-sizing: border-box;
+  padding: 7px 9px;
+  border: 1px solid var(--vscode-panel-border);
+  border-left-width: 3px;
+  border-radius: 4px;
+  background: var(--vscode-editor-background);
+  cursor: pointer;
+  transition: border-color 120ms, box-shadow 120ms, transform 120ms;
+}
+
+.node:hover {
+  border-color: var(--vscode-focusBorder);
+}
+
+.node.selected {
+  border-color: var(--vscode-focusBorder);
+  box-shadow: 0 0 0 1px var(--vscode-focusBorder);
+}
+
+/* The moment that sells the demo: a node lighting up as it is processed. */
+.node.active {
+  border-color: var(--vscode-charts-blue, #3794ff);
+  box-shadow: 0 0 0 1px var(--vscode-charts-blue, #3794ff);
+  animation: glow 1.2s ease-in-out infinite;
+}
+
+.node.fresh {
+  animation: drop 320ms ease-out;
+}
+
+@keyframes glow {
+  0%, 100% { box-shadow: 0 0 0 1px var(--vscode-charts-blue, #3794ff); }
+  50%      { box-shadow: 0 0 8px 1px var(--vscode-charts-blue, #3794ff); }
+}
+
+@keyframes drop {
+  from { opacity: 0; transform: translateY(-6px) scale(0.96); }
+  to   { opacity: 1; transform: none; }
+}
+
+.node .n-name {
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.3;
+  margin-bottom: 3px;
+  word-break: break-word;
+}
+
+.node .n-kind {
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--vscode-descriptionForeground);
+}
+
+.node .n-badge {
+  position: absolute;
+  top: 5px;
+  right: 6px;
+  font-size: 9px;
+  color: var(--vscode-descriptionForeground);
+}
+
+/* Left border encodes node kind, so the shape of the flow reads at a glance. */
+.node[data-kind="page"]         { border-left-color: var(--vscode-charts-blue, #3794ff); }
+.node[data-kind="form"]         { border-left-color: var(--vscode-charts-purple, #b180d7); }
+.node[data-kind="action"]       { border-left-color: var(--vscode-charts-green, #89d185); }
+.node[data-kind="validation"]   { border-left-color: var(--vscode-charts-orange, #d18616); }
+.node[data-kind="decision"]     { border-left-color: var(--vscode-charts-yellow, #cca700); }
+.node[data-kind="confirmation"] { border-left-color: var(--vscode-charts-green, #89d185); }
+
+.detail {
+  margin: 0 12px 10px;
+  padding: 9px 10px;
+  border: 1px solid var(--vscode-panel-border);
+  border-radius: 4px;
+  background: var(--vscode-editor-background);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.detail h3 {
+  margin: 0 0 4px;
+  font-size: 11px;
+}
+
+.detail .muted {
+  color: var(--vscode-descriptionForeground);
+}
+
+.detail ul {
+  margin: 5px 0 0;
+  padding-left: 16px;
+}
+
+.detail li {
+  margin-bottom: 2px;
+}
+
+.detail code {
+  font-family: var(--vscode-editor-font-family);
+  font-size: 10px;
+}
+
+.actions {
+  padding: 0 12px 12px;
+}
+
+.logbox {
+  border-top: 1px solid var(--vscode-panel-border);
+  padding: 8px 12px;
+  font-size: 11px;
+}
+
+.logbox summary {
+  cursor: pointer;
+  color: var(--vscode-descriptionForeground);
+}
+
+.logbox pre {
+  margin: 6px 0 0;
+  max-height: 140px;
+  overflow: auto;
+  font-family: var(--vscode-editor-font-family);
+  font-size: 10px;
+  line-height: 1.6;
+  color: var(--vscode-descriptionForeground);
+  white-space: pre-wrap;
+}

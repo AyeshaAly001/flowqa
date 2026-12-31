@@ -1,0 +1,13 @@
+.DS_Store
+node_modules/
+dist/
+out/
+*.vsix
+flowqa-output/
+
+# Secrets (never commit; keep keys in macOS Keychain / .env)
+.env
+.env.*
+!.env.example
+*.pem
+*.key

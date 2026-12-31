@@ -1,0 +1,232 @@
+{
+  "name": "flowqa",
+  "displayName": "FlowQA — AI Workflow → Test Generator",
+  "description": "Point it at screenshots, docs, or a live site. It maps the app's workflow and writes the test cases.",
+  "version": "0.1.0",
+  "publisher": "flowqa",
+  "license": "MIT",
+  "author": {
+    "name": "Ayesha Ali",
+    "url": "https://github.com/AyeshaAly001"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/AyeshaAly001/flowqa.git"
+  },
+  "bugs": {
+    "url": "https://github.com/AyeshaAly001/flowqa/issues"
+  },
+  "homepage": "https://github.com/AyeshaAly001/flowqa#readme",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Testing",
+    "AI",
+    "Other"
+  ],
+  "keywords": [
+    "qa",
+    "test generation",
+    "playwright",
+    "gherkin",
+    "llm",
+    "gemini",
+    "ollama",
+    "workflow"
+  ],
+  "main": "./dist/extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "flowqa.scanDocs",
+        "title": "Scan from Screenshots / Docs",
+        "category": "FlowQA",
+        "icon": "$(file-media)"
+      },
+      {
+        "command": "flowqa.scanLive",
+        "title": "Scan Live Site",
+        "category": "FlowQA",
+        "icon": "$(globe)"
+      },
+      {
+        "command": "flowqa.generateTests",
+        "title": "Generate Test Cases",
+        "category": "FlowQA",
+        "icon": "$(beaker)"
+      },
+      {
+        "command": "flowqa.loadSample",
+        "title": "Load Sample Workflow (no API key needed)",
+        "category": "FlowQA",
+        "icon": "$(play)"
+      },
+      {
+        "command": "flowqa.setApiKey",
+        "title": "Set Free LLM API Key (Gemini / Groq / OpenRouter)",
+        "category": "FlowQA",
+        "icon": "$(key)"
+      },
+      {
+        "command": "flowqa.clearGraph",
+        "title": "Clear Workflow Graph",
+        "category": "FlowQA",
+        "icon": "$(clear-all)"
+      },
+      {
+        "command": "flowqa.exportGraph",
+        "title": "Export Workflow Graph (JSON + Mermaid)",
+        "category": "FlowQA",
+        "icon": "$(save)"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "flowqa",
+          "title": "FlowQA",
+          "icon": "media/flowqa.svg"
+        }
+      ]
+    },
+    "views": {
+      "flowqa": [
+        {
+          "type": "webview",
+          "id": "flowqa.graphView",
+          "name": "Workflow Graph",
+          "contextualTitle": "FlowQA"
+        }
+      ]
+    },
+    "menus": {
+      "view/title": [
+        {
+          "command": "flowqa.scanDocs",
+          "when": "view == flowqa.graphView",
+          "group": "navigation@1"
+        },
+        {
+          "command": "flowqa.scanLive",
+          "when": "view == flowqa.graphView",
+          "group": "navigation@2"
+        },
+        {
+          "command": "flowqa.generateTests",
+          "when": "view == flowqa.graphView",
+          "group": "navigation@3"
+        },
+        {
+          "command": "flowqa.clearGraph",
+          "when": "view == flowqa.graphView",
+          "group": "navigation@4"
+        },
+        {
+          "command": "flowqa.loadSample",
+          "when": "view == flowqa.graphView",
+          "group": "1_run"
+        },
+        {
+          "command": "flowqa.exportGraph",
+          "when": "view == flowqa.graphView",
+          "group": "1_run"
+        },
+        {
+          "command": "flowqa.setApiKey",
+          "when": "view == flowqa.graphView",
+          "group": "9_config"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "flowqa.scanDocs",
+          "when": "explorerResourceIsFolder",
+          "group": "7_modification"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "FlowQA",
+      "properties": {
+        "flowqa.provider": {
+          "type": "string",
+          "enum": [
+            "gemini",
+            "groq",
+            "openrouter",
+            "ollama"
+          ],
+          "default": "gemini",
+          "enumDescriptions": [
+            "Google Gemini free tier. Reads screenshots.",
+            "Groq free tier. The default model is text only.",
+            "OpenRouter, free models only (ids ending in :free).",
+            "A local model through Ollama. No key, nothing leaves this machine."
+          ],
+          "description": "Free model provider used for workflow analysis and test generation."
+        },
+        "flowqa.model": {
+          "type": "string",
+          "default": "",
+          "description": "Model id. Empty uses the provider's default (gemini-3.1-flash-lite, openai/gpt-oss-120b, nvidia/nemotron-3-ultra-550b-a55b:free, qwen2.5vl:7b). Screenshot scans need a model that accepts images."
+        },
+        "flowqa.baseUrl": {
+          "type": "string",
+          "default": "",
+          "description": "Optional override for the provider's OpenAI-compatible base URL, e.g. a remote Ollama server."
+        },
+        "flowqa.outputDir": {
+          "type": "string",
+          "default": "flowqa-output",
+          "description": "Workspace-relative folder for generated artifacts."
+        },
+        "flowqa.formats": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "markdown",
+              "gherkin",
+              "playwright"
+            ]
+          },
+          "default": [
+            "markdown",
+            "gherkin",
+            "playwright"
+          ],
+          "description": "Output formats written by Generate Test Cases."
+        },
+        "flowqa.liveCrawl.maxPages": {
+          "type": "number",
+          "default": 12,
+          "description": "Maximum pages to visit during a live crawl."
+        },
+        "flowqa.liveCrawl.headless": {
+          "type": "boolean",
+          "default": false,
+          "description": "Run the live crawl headless. Off by default so the browser is visible during a demo."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run build",
+    "build": "node esbuild.js --production",
+    "watch": "node esbuild.js --watch",
+    "compile": "tsc --noEmit"
+  },
+  "dependencies": {
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/vscode": "^1.90.0",
+    "esbuild": "^0.25.0",
+    "typescript": "^5.6.0"
+  }
+}
