@@ -34,12 +34,14 @@ node detail panel, and the export path without spending a token.
 
 **For real runs**, FlowQA uses free LLMs only. Pick one with the `flowqa.provider` setting:
 
-| Provider | Default model | Key | Notes |
-|---|---|---|---|
-| `gemini` (default) | `gemini-3.1-flash-lite` | free from aistudio.google.com/apikey | Reads screenshots |
-| `groq` | `openai/gpt-oss-120b` | free from console.groq.com/keys | Default model is text only: use it for docs and live crawls without screenshots, or set a vision model |
-| `openrouter` | `nvidia/nemotron-3-ultra-550b-a55b:free` | free from openrouter.ai/keys | Only model ids ending in `:free` are accepted; paid ids are refused |
-| `ollama` | `qwen2.5vl:7b` | none | Runs on your machine (`ollama pull qwen2.5vl:7b`); nothing leaves it |
+| Provider | Key | Notes |
+|---|---|---|
+| **Gemini** (`gemini`, default) | free from aistudio.google.com/apikey | Reads screenshots |
+| **Groq** (`groq`) | free from console.groq.com/keys | Fast; best for docs and live crawls without screenshots |
+| **OpenRouter** (`openrouter`) | free from openrouter.ai/keys | Free models only; paid models are refused |
+| **Ollama** (`ollama`) | none | Runs locally on your machine; nothing leaves it |
+
+Each provider has a sensible built-in default model; set `flowqa.model` to use a different one.
 
 Set a key once with `FlowQA: Set Free LLM API Key` (stored in VS Code SecretStorage, never
 in the workspace). `GEMINI_API_KEY`, `GROQ_API_KEY` or `OPENROUTER_API_KEY` from the
